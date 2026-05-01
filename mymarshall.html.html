@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marshall Acton III — Premium Speaker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ─────────────────────────────────────────────────
+       CSS VARIABLES — Consolidated (Dark Theme Default)
+    ───────────────────────────────────────────────── */
+    :root {
+      --transition-theme: 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      
+      --bg-start: #0a0a0a;
+      --bg-end: #1a1a1a;
+      --bg-card: rgba(255,255,255,0.04);
+      --bg-card-hover: rgba(255,255,255,0.07);
+      --text-primary: #f0ede8;
+      --text-secondary: #a09a93;
+      --text-accent: #c9a96e;
+      --border: rgba(255,255,255,0.08);
+      --border-accent: rgba(201,169,110,0.4);
+      --shadow-glow: rgba(201,169,110,0.15);
+      --overlay-blur: rgba(0,0,0,0.55);
+      --noise-opacity: 0.03;
+      --canvas-filter: brightness(1) contrast(1.05);
+      --canvas-vignette: radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(0,0,0,0.6) 100%);
+    }
+
+    /* ─────────────────────────────────────────────────
+       RESET & BASE
+    ───────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      /* FIXED BACKGROUND: This locks the hero gradient to the screen, 
+         making the entire 700vh scroll feel like one unified space. */
+      background: linear-gradient(160deg, var(--bg-start) 0%, var(--bg-end) 100%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      transition: background var(--transition-theme), color var(--transition-theme);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Grain texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: var(--noise-opacity);
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      background-size: 256px 256px;
+      transition: opacity var(--transition-theme);
+    }
+
+    /* ─────────────────────────────────────────────────
+       NAVIGATION
+    ───────────────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 40px;
+      transition: background var(--transition-theme), backdrop-filter 0.3s;
+    }
+
+    nav.scrolled {
+      background: color-mix(in srgb, var(--bg-start) 80%, transparent);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--text-primary);
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: color var(--transition-theme);
+    }
+
+    .nav-logo span {
+      color: var(--text-accent);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 12px;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+
+    .nav-links a:hover { color: var(--text-primary); }
+
+    /* ─────────────────────────────────────────────────
+       HERO SECTION
+    ───────────────────────────────────────────────── */
+    #hero {
+      position: relative;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .hero-eyebrow {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--text-accent);
+      margin-bottom: 20px;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp 1s cubic-bezier(0.16,1,0.3,1) 0.3s forwards;
+    }
+
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(56px, 9vw, 120px);
+      font-weight: 300;
+      line-height: 0.95;
+      text-align: center;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      transition: color var(--transition-theme);
+      opacity: 0;
+      transform: translateY(30px);
+      animation: fadeUp 1.2s cubic-bezier(0.16,1,0.3,1) 0.5s forwards;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--text-accent);
+    }
+
+    .hero-subtitle {
+      margin-top: 24px;
+      font-size: 14px;
+      font-weight: 300;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      text-align: center;
+      max-width: 400px;
+      transition: color var(--transition-theme);
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp 1s cubic-bezier(0.16,1,0.3,1) 0.8s forwards;
+    }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      animation: fadeUp 1s ease 1.4s forwards;
+    }
+
+    .scroll-hint span {
+      font-size: 10px;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      transition: color var(--transition-theme);
+    }
+
+    .scroll-hint-line {
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(to bottom, var(--text-accent), transparent);
+      animation: lineGrow 1.5s ease-in-out infinite;
+    }
+
+    @keyframes lineGrow {
+      0%, 100% { transform: scaleY(0); transform-origin: top; }
+      50% { transform: scaleY(1); transform-origin: top; }
+    }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─────────────────────────────────────────────────
+       SCROLL ANIMATION SECTION
+    ───────────────────────────────────────────────── */
+    #scroll-section {
+      position: relative;
+      height: 700vh;
+    }
+
+    #canvas-sticky {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    #canvas-sticky::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--canvas-vignette);
+      pointer-events: none;
+      transition: background var(--transition-theme);
+    }
+
+    #main-canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      filter: var(--canvas-filter);
+      transition: filter var(--transition-theme);
+      background-color: transparent;
+    }
+
+    /* ─────────────────────────────────────────────────
+       TEXT OVERLAYS (frame-triggered)
+    ───────────────────────────────────────────────── */
+    .frame-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      pointer-events: none;
+      z-index: 10;
+      opacity: 0;
+      transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .frame-overlay.visible { opacity: 1; }
+
+    .frame-overlay.left { justify-content: flex-start; padding-left: 8%; }
+    .frame-overlay.right { justify-content: flex-end; padding-right: 8%; }
+    .frame-overlay.center { justify-content: center; }
+
+    .overlay-content { max-width: 340px; }
+
+    .overlay-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--text-accent);
+      margin-bottom: 12px;
+      transition: color var(--transition-theme);
+    }
+
+    .overlay-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(32px, 4vw, 52px);
+      font-weight: 300;
+      line-height: 1.1;
+      color: var(--text-primary);
+      margin-bottom: 16px;
+      transition: color var(--transition-theme);
+    }
+
+    .overlay-title em { font-style: italic; color: var(--text-accent); }
+
+    .overlay-body {
+      font-size: 14px;
+      font-weight: 300;
+      line-height: 1.7;
+      color: var(--text-secondary);
+      letter-spacing: 0.02em;
+      transition: color var(--transition-theme);
+    }
+
+    .overlay-divider {
+      width: 32px;
+      height: 1px;
+      background: var(--text-accent);
+      margin-bottom: 16px;
+      transition: background var(--transition-theme);
+    }
+
+    /* Spec pills */
+    .spec-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .spec-pill {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      padding: 6px 12px;
+      border: 1px solid var(--border-accent);
+      border-radius: 2px;
+      color: var(--text-accent);
+      background: color-mix(in srgb, var(--text-accent) 8%, transparent);
+      transition: all var(--transition-theme);
+    }
+
+    /* ─────────────────────────────────────────────────
+       PROGRESS BAR
+    ───────────────────────────────────────────────── */
+    #scroll-progress {
+      position: fixed;
+      right: 32px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+
+    #scroll-progress.visible { opacity: 1; }
+
+    .progress-track {
+      width: 2px;
+      height: 120px;
+      background: var(--border);
+      border-radius: 1px;
+      position: relative;
+      overflow: hidden;
+      transition: background var(--transition-theme);
+    }
+
+    .progress-fill {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      background: var(--text-accent);
+      transition: height 0.1s linear, background var(--transition-theme);
+    }
+
+    .progress-frame {
+      font-family: 'DM Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      color: var(--text-secondary);
+      writing-mode: vertical-rl;
+      transition: color var(--transition-theme);
+    }
+
+    /* ─────────────────────────────────────────────────
+       LOADING SCREEN
+    ───────────────────────────────────────────────── */
+    #loader {
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      /* Inherits the exact same fixed gradient as the body for a seamless fade-out */
+      background: linear-gradient(160deg, var(--bg-start) 0%, var(--bg-end) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      transition: opacity 0.8s ease;
+    }
+
+    #loader.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .loader-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 36px;
+      font-weight: 300;
+      letter-spacing: 0.15em;
+      color: var(--text-primary);
+    }
+
+    .loader-bar-track {
+      width: 200px;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .loader-bar-fill {
+      height: 100%;
+      background: var(--text-accent);
+      width: 0%;
+      transition: width 0.1s linear;
+    }
+
+    .loader-percent {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--text-secondary);
+    }
+
+    /* ─────────────────────────────────────────────────
+       SEPARATOR / TRANSITION STRIP
+    ───────────────────────────────────────────────── */
+    .section-separator {
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--text-accent), transparent);
+      opacity: 0.3;
+    }
+
+    /* ─────────────────────────────────────────────────
+       FEATURES STRIP
+    ───────────────────────────────────────────────── */
+    #features-strip {
+      padding: 80px 40px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      /* Removed the solid background border trick and swapped to a gap to keep it entirely transparent */
+      gap: 24px;
+      background: transparent;
+    }
+
+    .feature-card {
+      /* Made transparent to allow the hero background to bleed through */
+      background: transparent;
+      padding: 40px 32px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      transition: border var(--transition-theme);
+    }
+
+    .feature-card:hover {
+      border-color: var(--border-accent);
+    }
+
+    .feature-number {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      color: var(--text-accent);
+      margin-bottom: 20px;
+      transition: color var(--transition-theme);
+    }
+
+    .feature-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 26px;
+      font-weight: 300;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+      line-height: 1.2;
+      transition: color var(--transition-theme);
+    }
+
+    .feature-desc {
+      font-size: 13px;
+      font-weight: 300;
+      line-height: 1.7;
+      color: var(--text-secondary);
+      transition: color var(--transition-theme);
+    }
+
+    /* ─────────────────────────────────────────────────
+       SPECS TABLE SECTION
+    ───────────────────────────────────────────────── */
+    #specs-section {
+      padding: 100px 10%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+      /* Explicitly transparent to guarantee no background breaks */
+      background: transparent;
+    }
+
+    .specs-left h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(36px, 5vw, 60px);
+      font-weight: 300;
+      line-height: 1.05;
+      color: var(--text-primary);
+      margin-bottom: 24px;
+      transition: color var(--transition-theme);
+    }
+
+    .specs-left h2 em {
+      font-style: italic;
+      color: var(--text-accent);
+    }
+
+    .specs-left p {
+      font-size: 14px;
+      font-weight: 300;
+      line-height: 1.8;
+      color: var(--text-secondary);
+      transition: color var(--transition-theme);
+    }
+
+    .specs-table {
+      border-top: 1px solid var(--border);
+      transition: border var(--transition-theme);
+    }
+
+    .spec-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--border);
+      transition: border var(--transition-theme);
+    }
+
+    .spec-label {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      transition: color var(--transition-theme);
+    }
+
+    .spec-value {
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      color: var(--text-primary);
+      transition: color var(--transition-theme);
+    }
+
+    /* ─────────────────────────────────────────────────
+       CTA SECTION
+    ───────────────────────────────────────────────── */
+    #cta-section {
+      padding: 140px 40px;
+      text-align: center;
+      position: relative;
+    }
+
+    #cta-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--text-accent) 8%, transparent), transparent 70%);
+      pointer-events: none;
+    }
+
+    .cta-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(48px, 8vw, 96px);
+      font-weight: 300;
+      color: var(--text-primary);
+      margin-bottom: 20px;
+      transition: color var(--transition-theme);
+    }
+
+    .cta-title em { font-style: italic; color: var(--text-accent); }
+
+    .cta-sub {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 48px;
+      transition: color var(--transition-theme);
+    }
+
+    .cta-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 40px;
+      border: 1px solid var(--text-accent);
+      background: transparent;
+      color: var(--text-accent);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+      text-decoration: none;
+    }
+
+    .cta-btn:hover {
+      background: var(--text-accent);
+      color: var(--bg-start);
+      transform: translateY(-2px);
+      box-shadow: 0 16px 48px var(--shadow-glow);
+    }
+
+    /* ─────────────────────────────────────────────────
+       FOOTER
+    ───────────────────────────────────────────────── */
+    footer {
+      padding: 40px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: border var(--transition-theme);
+      background: transparent; /* Maintained transparency */
+    }
+
+    .footer-brand {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px;
+      font-weight: 300;
+      letter-spacing: 0.1em;
+      color: var(--text-secondary);
+      transition: color var(--transition-theme);
+    }
+
+    .footer-copy {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      opacity: 0.5;
+      transition: color var(--transition-theme);
+    }
+
+    /* ─────────────────────────────────────────────────
+       UTILITY
+    ───────────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      #features-strip { grid-template-columns: 1fr 1fr; }
+      #specs-section { grid-template-columns: 1fr; gap: 48px; padding: 80px 6%; }
+      nav { padding: 16px 24px; }
+      .nav-links { display: none; }
+    }
+
+    @media (max-width: 600px) {
+      #features-strip { grid-template-columns: 1fr; }
+      #scroll-progress { display: none; }
+      footer { flex-direction: column; gap: 12px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════
+       LOADING SCREEN
+  ══════════════════════════════════════════════ -->
+  <div id="loader">
+    <div class="loader-logo">MARSHALL</div>
+    <div class="loader-bar-track">
+      <div class="loader-bar-fill" id="loader-fill"></div>
+    </div>
+    <div class="loader-percent" id="loader-pct">0%</div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       NAVIGATION
+  ══════════════════════════════════════════════ -->
+  <nav id="main-nav">
+    <a href="#" class="nav-logo">Marshall <span>×</span> Acton III</a>
+    <div class="nav-right">
+      <ul class="nav-links">
+        <li><a href="#scroll-section">Explore</a></li>
+        <li><a href="#specs-section">Specs</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════
+       HERO
+  ══════════════════════════════════════════════ -->
+  <section id="hero">
+    <div class="hero-eyebrow">The New Standard — 2024</div>
+    <h1 class="hero-title">Acton <em>III</em></h1>
+    <p class="hero-subtitle">Uncompromising audio performance wrapped in handcrafted British heritage</p>
+    <div class="scroll-hint">
+      <span>Scroll to explore</span>
+      <div class="scroll-hint-line"></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       SCROLL ANIMATION SECTION
+  ══════════════════════════════════════════════ -->
+  <section id="scroll-section">
+    <div id="canvas-sticky">
+      <canvas id="main-canvas"></canvas>
+
+      <!-- TEXT OVERLAY 1: Exterior / Grille — frames 1–18 -->
+      <div class="frame-overlay left" id="overlay-1">
+        <div class="overlay-content">
+          <div class="overlay-tag">01 — Craftsmanship</div>
+          <div class="overlay-divider"></div>
+          <h2 class="overlay-title">Iconic <em>British</em><br>Silhouette</h2>
+          <p class="overlay-body">Every line is deliberate. The Acton III's distinctive form speaks to six decades of Marshall heritage — a profile instantly recognisable in any room.</p>
+        </div>
+      </div>
+
+      <!-- TEXT OVERLAY 2: Grille detail — frames 19–36 -->
+      <div class="frame-overlay right" id="overlay-2">
+        <div class="overlay-content">
+          <div class="overlay-tag">02 — Acoustics</div>
+          <div class="overlay-divider"></div>
+          <h2 class="overlay-title">Precision<br><em>Woven</em> Grille</h2>
+          <p class="overlay-body">The signature fretwork grille is more than aesthetic — engineered to maximise airflow and protect dual custom-wound woofers.</p>
+          <div class="spec-pills">
+            <span class="spec-pill">Dual 5.25" Woofers</span>
+            <span class="spec-pill">1" Tweeter</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TEXT OVERLAY 3: Drivers visible — frames 37–56 -->
+      <div class="frame-overlay left" id="overlay-3">
+        <div class="overlay-content">
+          <div class="overlay-tag">03 — Drivers</div>
+          <div class="overlay-divider"></div>
+          <h2 class="overlay-title">Dual Custom<br><em>Woofers</em></h2>
+          <p class="overlay-body">Custom-tuned for rich, warm lows with zero distortion. Paired with a high-frequency tweeter that delivers the crisp highs Marshall is legendary for.</p>
+          <div class="spec-pills">
+            <span class="spec-pill">80W RMS</span>
+            <span class="spec-pill">Class D Amp</span>
+            <span class="spec-pill">20Hz–20kHz</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TEXT OVERLAY 4: Internal architecture — frames 57–75 -->
+      <div class="frame-overlay right" id="overlay-4">
+        <div class="overlay-content">
+          <div class="overlay-tag">04 — Engineering</div>
+          <div class="overlay-divider"></div>
+          <h2 class="overlay-title"><em>Internal</em><br>Architecture</h2>
+          <p class="overlay-body">Proprietary DSP tuning, front-facing bass reflex port and analogue EQ controls give you precise command over your sound signature.</p>
+          <div class="spec-pills">
+            <span class="spec-pill">Bluetooth 5.2</span>
+            <span class="spec-pill">Aptx HD</span>
+            <span class="spec-pill">RCA + 3.5mm</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- TEXT OVERLAY 5: Final reveal — frames 76–82 -->
+      <div class="frame-overlay center" id="overlay-5">
+        <div class="overlay-content" style="text-align:center; max-width: 480px;">
+          <div class="overlay-tag" style="text-align:center;">05 — The Complete Picture</div>
+          <div class="overlay-divider" style="margin: 0 auto 16px;"></div>
+          <h2 class="overlay-title">Pure <em>Power.</em><br>Pure Marshall.</h2>
+          <p class="overlay-body">Every component exists for one reason: to reproduce music exactly as its creators intended. This is the Acton III.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       SCROLL PROGRESS INDICATOR
+  ══════════════════════════════════════════════ -->
+  <div id="scroll-progress">
+    <div class="progress-frame" id="frame-counter">001</div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill" style="height:0%"></div>
+    </div>
+  </div>
+
+  <div class="section-separator"></div>
+
+  <!-- ═══════════════════════════════════════════
+       FEATURES STRIP
+  ══════════════════════════════════════════════ -->
+  <section id="features-strip">
+    <div class="feature-card">
+      <div class="feature-number">01</div>
+      <div class="feature-title">80 Watts<br>Total Power</div>
+      <div class="feature-desc">Class D amplification delivering studio-grade power with remarkable efficiency and zero heat distortion.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-number">02</div>
+      <div class="feature-title">Bluetooth<br>5.2 + aptX HD</div>
+      <div class="feature-desc">High-resolution wireless streaming that preserves every nuance in your music, up to 24-bit/48kHz.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-number">03</div>
+      <div class="feature-title">Analogue<br>EQ Controls</div>
+      <div class="feature-desc">Physical bass, treble and volume knobs tuned for intuitive, tactile sound shaping — the Marshall way.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-number">04</div>
+      <div class="feature-title">Multi-Host<br>Connectivity</div>
+      <div class="feature-desc">Switch seamlessly between two Bluetooth devices. RCA, 3.5mm and optical inputs included.</div>
+    </div>
+  </section>
+
+  <div class="section-separator"></div>
+
+  <!-- ═══════════════════════════════════════════
+       SPECS SECTION
+  ══════════════════════════════════════════════ -->
+  <section id="specs-section">
+    <div class="specs-left">
+      <h2>Built to<br><em>Perfection.</em></h2>
+      <p>Six decades of acoustic expertise condensed into a single speaker. Every specification is the result of relentless engineering refinement in Marshall's Bletchley Park studios.</p>
+    </div>
+    <div class="specs-right">
+      <div class="specs-table">
+        <div class="spec-row"><span class="spec-label">Total Power Output</span><span class="spec-value">80W RMS</span></div>
+        <div class="spec-row"><span class="spec-label">Woofers</span><span class="spec-value">2 × 5.25" Custom</span></div>
+        <div class="spec-row"><span class="spec-label">Tweeter</span><span class="spec-value">1 × 1" Dome</span></div>
+        <div class="spec-row"><span class="spec-label">Frequency Response</span><span class="spec-value">40Hz – 20kHz</span></div>
+        <div class="spec-row"><span class="spec-label">Bluetooth</span><span class="spec-value">5.2 (aptX HD)</span></div>
+        <div class="spec-row"><span class="spec-label">Wireless Range</span><span class="spec-value">10m / 33ft</span></div>
+        <div class="spec-row"><span class="spec-label">Inputs</span><span class="spec-value">RCA, 3.5mm, Optical</span></div>
+        <div class="spec-row"><span class="spec-label">Dimensions</span><span class="spec-value">399 × 253 × 220mm</span></div>
+        <div class="spec-row"><span class="spec-label">Weight</span><span class="spec-value">7.4 kg</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       CTA
+  ══════════════════════════════════════════════ -->
+  <section id="cta-section">
+    <h2 class="cta-title">Hear the<br><em>Difference.</em></h2>
+    <p class="cta-sub">Marshall Acton III — Available Worldwide</p>
+    <a href="https://www.marshallheadphones.com" target="_blank" class="cta-btn">
+      Shop Now
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M5 12h14M12 5l7 7-7 7"/>
+      </svg>
+    </a>
+  </section>
+
+  <!-- ═══════════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════════════ -->
+  <footer>
+    <div class="footer-brand">Marshall × Acton III</div>
+    <div class="footer-copy">© 2024 Marshall Group AB. All rights reserved.</div>
+  </footer>
+
+  <!-- ═══════════════════════════════════════════
+       JAVASCRIPT
+  ══════════════════════════════════════════════ -->
+  <script>
+  (() => {
+    'use strict';
+
+    /* ─────────────────────────────────────────
+       CONSTANTS
+    ───────────────────────────────────────── */
+    const TOTAL_FRAMES = 82;
+    const FRAME_BASE   = 'Animation_of_marshall_action_III_';
+
+    const frameFiles = Array.from({ length: TOTAL_FRAMES }, (_, i) => {
+      const n = String(i + 1).padStart(3, '0');
+      return `images/${FRAME_BASE}${n}.png`;
+    });
+
+    const images = new Array(TOTAL_FRAMES).fill(null);
+    let loadedCount = 0;
+    let loadReady   = false; 
+
+    /* ─────────────────────────────────────────
+       IMAGE PRELOADING 
+    ───────────────────────────────────────── */
+    const loaderEl    = document.getElementById('loader');
+    const loaderFill  = document.getElementById('loader-fill');
+    const loaderPct   = document.getElementById('loader-pct');
+
+    function preloadImages() {
+      return new Promise(resolve => {
+        frameFiles.forEach((file, i) => {
+          const img = new Image();
+          img.onload = img.onerror = () => {
+            loadedCount++;
+            const pct = Math.round((loadedCount / TOTAL_FRAMES) * 100);
+            loaderFill.style.width = pct + '%';
+            loaderPct.textContent  = pct + '%';
+            if (loadedCount === TOTAL_FRAMES) resolve();
+          };
+          img.src = file;
+          images[i] = img;
+        });
+      });
+    }
+
+    /* ─────────────────────────────────────────
+       SCROLL ANIMATION — MAIN CANVAS
+    ───────────────────────────────────────── */
+    const mainCanvas = document.getElementById('main-canvas');
+    const ctx = mainCanvas.getContext('2d', { alpha: true });
+
+    let currentFrameFloat = 0;   
+    let targetFrameFloat  = 0;   
+    let lastRenderedFrame = -1; 
+    let isRendering       = false; 
+
+    function resizeCanvas() {
+      mainCanvas.width  = mainCanvas.offsetWidth  * window.devicePixelRatio;
+      mainCanvas.height = mainCanvas.offsetHeight * window.devicePixelRatio;
+      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+      lastRenderedFrame = -1; 
+      renderScrollFrame(Math.round(currentFrameFloat));
+    }
+
+    const SCROLL_ZOOM = 1.20;
+
+    function renderScrollFrame(frameIndex) {
+      if (frameIndex === lastRenderedFrame) return;
+
+      const img = images[frameIndex];
+      if (!img || !img.complete || !img.naturalWidth) return;
+
+      const cW = mainCanvas.offsetWidth;
+      const cH = mainCanvas.offsetHeight;
+
+      const imgAspect = img.naturalWidth / img.naturalHeight;
+      const cvAspect  = cW / cH;
+      let baseW, baseH;
+
+      if (imgAspect > cvAspect) {
+        baseW = cW;
+        baseH = cW / imgAspect;
+      } else {
+        baseH = cH;
+        baseW = cH * imgAspect;
+      }
+
+      const drawW = baseW * SCROLL_ZOOM;
+      const drawH = baseH * SCROLL_ZOOM;
+      const drawX = (cW - drawW) / 2;
+      const drawY = (cH - drawH) / 2;
+
+      ctx.clearRect(0, 0, cW, cH);
+      ctx.drawImage(img, drawX, drawY, drawW, drawH);
+
+      lastRenderedFrame = frameIndex; 
+    }
+
+    /* ─────────────────────────────────────────
+       SCROLL → FRAME MAPPING
+    ───────────────────────────────────────── */
+    const scrollSection = document.getElementById('scroll-section');
+    const progressFill  = document.getElementById('progress-fill');
+    const frameCounter  = document.getElementById('frame-counter');
+    const progressBar   = document.getElementById('scroll-progress');
+
+    const overlays = [
+      { el: document.getElementById('overlay-1'), start:  0, end: 17 },
+      { el: document.getElementById('overlay-2'), start: 18, end: 35 },
+      { el: document.getElementById('overlay-3'), start: 36, end: 55 },
+      { el: document.getElementById('overlay-4'), start: 56, end: 74 },
+      { el: document.getElementById('overlay-5'), start: 75, end: 81 },
+    ];
+
+    function updateOverlays(frameIdx) {
+      overlays.forEach(({ el, start, end }) => {
+        const active = frameIdx >= start && frameIdx <= end;
+        el.classList.toggle('visible', active);
+      });
+    }
+
+    function getScrollProgress() {
+      const rect     = scrollSection.getBoundingClientRect();
+      const sectionH = scrollSection.offsetHeight - window.innerHeight;
+      return Math.max(0, Math.min(1, -rect.top / sectionH));
+    }
+
+    function onScroll() {
+      if (!loadReady) return;
+
+      const rect = scrollSection.getBoundingClientRect();
+      const inView = rect.top < window.innerHeight && rect.bottom > 0;
+
+      progressBar.classList.toggle('visible', inView);
+      if (!inView) return;
+
+      const progress = getScrollProgress();
+      
+      targetFrameFloat = progress * (TOTAL_FRAMES - 1);
+
+      const exactTarget = Math.round(targetFrameFloat);
+      progressFill.style.height = (progress * 100) + '%';
+      frameCounter.textContent  = String(exactTarget + 1).padStart(3, '0');
+      updateOverlays(exactTarget);
+
+      if (!isRendering) {
+        isRendering = true;
+        requestAnimationFrame(scrollRenderLoop);
+      }
+    }
+
+    function scrollRenderLoop() {
+      const ease = 0.12; 
+      
+      currentFrameFloat += (targetFrameFloat - currentFrameFloat) * ease;
+
+      const frameToDraw = Math.round(currentFrameFloat);
+      renderScrollFrame(Math.max(0, Math.min(TOTAL_FRAMES - 1, frameToDraw)));
+
+      if (Math.abs(targetFrameFloat - currentFrameFloat) > 0.01) {
+        requestAnimationFrame(scrollRenderLoop);
+      } else {
+        currentFrameFloat = targetFrameFloat; 
+        renderScrollFrame(Math.round(currentFrameFloat));
+        isRendering = false;
+      }
+    }
+
+    /* ─────────────────────────────────────────
+       NAV SCROLL EFFECT
+    ───────────────────────────────────────── */
+    const mainNav = document.getElementById('main-nav');
+
+    function updateNav() {
+      mainNav.classList.toggle('scrolled', window.scrollY > 60);
+    }
+
+    /* ─────────────────────────────────────────
+       INIT
+    ───────────────────────────────────────── */
+    preloadImages().then(() => {
+      loadReady = true;
+
+      loaderEl.classList.add('hidden');
+      setTimeout(() => { loaderEl.style.display = 'none'; }, 900);
+
+      resizeCanvas();
+      renderScrollFrame(0);
+    });
+
+    window.addEventListener('scroll',  onScroll,   { passive: true });
+    window.addEventListener('scroll',  updateNav,  { passive: true });
+    window.addEventListener('resize',  resizeCanvas);
+
+  })();
+  </script>
+</body>
+</html>
